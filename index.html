@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Fighting Spirit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1218">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fighting Spirit"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-180.png">
+<style>
+@font-face{font-family:T;src:url(titre.woff2)}@font-face{font-family:B;src:url(texte.woff2);font-weight:400 700}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{min-height:100dvh;display:grid;place-items:center;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:linear-gradient(#0b1218c0,#0b1218e8),#0b1218 url(fond.jpg) center/cover fixed;color:#fff;font:500 17px/1.4 B,system-ui,sans-serif}
+main{width:min(100%,460px);display:grid;gap:16px;text-align:center;justify-items:center}img{width:92px;height:92px;border-radius:21px;box-shadow:0 10px 30px #000a}h1{margin:0;font:400 54px/.95 T,Impact,sans-serif;text-transform:uppercase}p{margin:0}[hidden]{display:none!important}
+button{min-height:52px;width:100%;padding:0 24px;border:0;border-radius:9px;font:400 25px/1 T,Impact,sans-serif;text-transform:uppercase;color:#23170a;background:linear-gradient(#f6d58c,#d59a3c);cursor:pointer}button.s{background:#0b1218a0;color:#fff;border:1px solid #ffffff70;font:600 17px/1 B,sans-serif;text-transform:none}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+ol{margin:0;padding:0;list-style:none;width:100%;text-align:left;display:grid;gap:8px;counter-reset:n}li{counter-increment:n;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;padding:11px 14px;background:#0b1218b8;border:1px solid #ffffff2e;border-radius:9px}li::before{content:counter(n);width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#d9a441;color:#23170a;font-weight:700}li svg{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:#8fc4ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+form{width:100%;display:grid;gap:10px}label{text-align:left}input{width:100%;height:50px;margin-top:6px;padding:0 14px;font:500 17px B,sans-serif;border-radius:9px;border:1px solid #ffffff70;background:#fff;color:#1a1208}#msg{min-height:1.4em;color:#f3cf86}
+@media(orientation:landscape) and (max-height:480px){main{width:min(100%,760px);grid-template-columns:210px minmax(0,1fr);text-align:left;align-items:center;gap:8px 28px}header{grid-row:1/9;display:grid;gap:12px;justify-items:center;text-align:center}main>:not(header){grid-column:2}h1{font-size:46px}li{padding:7px 12px}}
+header{display:grid;gap:14px;justify-items:center}
+</style></head><body><main>
+<header><img src="icone-180.png" alt="" width="92" height="92"><h1>Fighting<br>Spirit</h1></header>
+<p id="msg" role="status">Ouverture…</p>
+<ol id="ios" hidden><li><span>Touchez <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.500 12 3l4 3.500M7 10H5v11h14V10h-2"/></svg> <b>Partager</b> dans Safari, au besoin dans le menu •••</span></li><li><span>Choisissez <b>Sur l’écran d’accueil</b></span></li><li><span>Touchez <b>Ajouter</b>, puis lancez le jeu depuis son icône</span></li></ol>
+<button id="inst" hidden>Installer le jeu</button><button id="jouer" hidden>Jouer</button>
+<form id="code" hidden><label>Code de la famille<input id="mot" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><button>Entrer</button></form>
+</main><script>
+{const $=i=>document.getElementById(i),dit=t=>{$('msg').textContent=t},app=navigator.standalone===true||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),SEL='29ed2e17eef3555738ada9693ff4a717',TOURS=300000;
+/* sur iPhone, l'icone garde l'adresse complete, donc le code ; ailleurs, le manifeste */
+if(!ios){const l=document.createElement('link');l.rel='manifest';l.href='app.webmanifest';document.head.append(l)}
+let invite=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(pret)$('inst').hidden=false});$('inst').onclick=async()=>{invite?.prompt();await invite?.userChoice;$('inst').hidden=true};
+const oct=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),propre=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const derive=async t=>{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(propre(t)),'PBKDF2',false,['deriveBits']);return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:oct(SEL),iterations:TOURS},m,256)};
+const essaie=async brut=>{const k=await crypto.subtle.importKey('raw',brut,'AES-GCM',false,['decrypt']);let r;try{r=await fetch('d/liste',{cache:'no-cache'});if(!r.ok)throw 0}catch{r=await caches.match(new URL('d/liste',location.href).href);if(!r)throw Error('reseau')}const b=await r.arrayBuffer();await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},k,new Uint8Array(b,12))};
+let pret=false;const entre=async brut=>{await(await caches.open('fs-cle')).put(new URL('cle',new URL('./',location.href)).href,new Response(brut));
+ const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,2500)});
+ await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;(navigator.serviceWorker.controller||reg.active).postMessage('cle',[c.port2]);setTimeout(r,3000)});
+ pret=true;$('code').hidden=true;if(app)return location.replace('jeu/');dit(ios?'Installez le jeu comme une application :':'Tout est prêt.');$('ios').hidden=!ios;$('jouer').hidden=false;if(ios){$('jouer').className='s';$('jouer').textContent='Jouer ici, sans installer'}if(invite)$('inst').hidden=false};
+$('jouer').onclick=()=>location.assign('jeu/');
+$('code').onsubmit=async e=>{e.preventDefault();dit('Vérification…');try{const b=await derive($('mot').value);await essaie(b);await entre(b)}catch(x){dit(x.message==='reseau'?'Pas de connexion. Réessayez.':'Ce code n’ouvre pas le jeu.')}};
+(async()=>{if(!('serviceWorker' in navigator)||!self.caches||!crypto.subtle)return dit('Ouvrez ce lien dans Safari ou Chrome, hors navigation privée.');
+ const h=decodeURIComponent(location.hash.slice(1));if(h)try{const b=await derive(h);await essaie(b);return await entre(b)}catch(x){if(x.message==='reseau')return dit('Pas de connexion. Réessayez dans un instant.')}
+ const g=await(await caches.open('fs-cle')).match(new URL('cle',new URL('./',location.href)).href);if(g)try{const b=await g.arrayBuffer();await essaie(b);return await entre(b)}catch{}
+ dit(h?'Ce lien n’est plus valable.':'');$('code').hidden=false})().catch(()=>dit('Le jeu ne peut pas s’ouvrir ici. Essayez dans Safari ou Chrome.'))}
+</script></body></html>
