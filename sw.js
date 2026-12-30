@@ -1,5 +1,5 @@
 /* Fighting Spirit : les fichiers du jeu sont chiffres sur le serveur ; ils sont ouverts ici, sur l'appareil, avec la cle de la famille. */
-const BASE=self.registration.scope,JEU=BASE+'jeu/',C='fs-fichiers',PAGE=['','index.html','icone-180.png','icone-512.png','fond.jpg','titre.woff2','texte.woff2','app.webmanifest'];
+const BASE=self.registration.scope,JEU=BASE+'jeu/',C='fs-fichiers',PAGE=['','index.html','icone-b-180.png','icone-b-512.png','fond.jpg','titre.woff2','texte.woff2','app.webmanifest'];
 let K=null,L=null;const mem=new Map();
 const cle=async()=>{if(K)return K;const r=await(await caches.open('fs-cle')).match(BASE+'cle');if(!r)return null;return K=await crypto.subtle.importKey('raw',await r.arrayBuffer(),'AES-GCM',false,['decrypt'])};
 const brut=async(n,frais)=>{const c=await caches.open(C),u=BASE+n;let r=frais?null:await c.match(u);if(!r){try{r=await fetch(u,{cache:frais?'no-cache':'default'});if(!r.ok)throw Error(r.status);await c.put(u,r.clone())}catch(e){r=await c.match(u);if(!r)throw e}}return r.arrayBuffer()};
